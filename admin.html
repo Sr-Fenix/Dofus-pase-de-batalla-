@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Líder — Dofus Retro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --gold:#c9902a; --gold-light:#f0c060; --gold-dim:#7a5518;
+  --parchment:#f5e8c8; --parchment-dark:#e8d4a0; --ink:#1a1208;
+  --red:#8b1a1a; --green:#1a4a1a;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  background:#0a0603;
+  background-image:
+    radial-gradient(ellipse at 15% 40%, rgba(60,20,0,0.7) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 70%, rgba(30,10,0,0.5) 0%, transparent 50%);
+  min-height:100vh; font-family:'Crimson Text',Georgia,serif;
+  color:var(--parchment); overflow-x:hidden;
+}
+
+header {
+  text-align:center; padding:28px 20px 16px;
+  border-bottom:1px solid var(--gold-dim); position:relative;
+}
+header::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.header-top {
+  display:flex; align-items:center; justify-content:space-between;
+  max-width:1100px; margin:0 auto 10px;
+}
+.admin-badge {
+  font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em;
+  color:var(--gold); border:1px solid var(--gold); padding:4px 12px;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+.logout-btn {
+  font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.1em;
+  color:var(--gold-dim); background:transparent;
+  border:1px solid rgba(201,144,42,0.25); padding:4px 10px; cursor:pointer; transition:all 0.2s;
+}
+.logout-btn:hover { color:var(--gold); border-color:var(--gold-dim); }
+h1 {
+  font-family:'Cinzel',serif; font-size:clamp(1.2rem,3vw,1.9rem); font-weight:900;
+  color:var(--gold-light); letter-spacing:0.12em; text-transform:uppercase;
+  text-shadow:0 0 20px rgba(201,144,42,0.5);
+}
+.subtitle { font-family:'Cinzel',serif; font-size:0.62rem; color:var(--gold-dim); letter-spacing:0.25em; margin-top:4px; }
+
+.main { max-width:1100px; margin:0 auto; padding:20px; }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;
+}
+@media(max-width:700px){ .stats-row{ grid-template-columns:repeat(2,1fr); } }
+.stat-card {
+  background:linear-gradient(135deg,rgba(26,18,8,0.97),rgba(16,10,4,0.98));
+  border:1px solid var(--gold-dim); padding:14px; text-align:center; position:relative;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.stat-val { font-family:'Cinzel',serif; font-size:2rem; font-weight:900; color:var(--gold-light); line-height:1; }
+.stat-label { font-family:'Cinzel',serif; font-size:0.62rem; color:var(--gold-dim); letter-spacing:0.15em; margin-top:4px; text-transform:uppercase; }
+
+/* ── FILTERS ── */
+.filters {
+  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center;
+}
+.filter-label { font-family:'Cinzel',serif; font-size:0.68rem; color:var(--gold-dim); letter-spacing:0.15em; }
+.filter-btn {
+  font-family:'Cinzel',serif; font-size:0.68rem; font-weight:700; letter-spacing:0.08em;
+  padding:5px 12px; background:rgba(0,0,0,0.5); border:1px solid var(--gold-dim);
+  color:var(--gold-dim); cursor:pointer; transition:all 0.2s;
+  clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%);
+}
+.filter-btn.active, .filter-btn:hover { border-color:var(--gold); color:var(--gold-light); background:rgba(201,144,42,0.1); }
+.search-input {
+  background:rgba(0,0,0,0.5); border:1px solid var(--gold-dim);
+  color:var(--parchment); font-family:'Crimson Text',serif; font-size:0.95rem;
+  padding:5px 12px; outline:none; transition:border-color 0.2s; margin-left:auto;
+}
+.search-input:focus { border-color:var(--gold); }
+.search-input::placeholder { color:rgba(245,232,200,0.25); font-size:0.85rem; }
+
+/* ── PLAYER TABLE ── */
+.table-wrap {
+  background:linear-gradient(160deg,rgba(26,18,8,0.97),rgba(16,10,4,0.98));
+  border:1px solid var(--gold-dim); position:relative; overflow:hidden;
+}
+.table-wrap::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.table-title {
+  font-family:'Cinzel',serif; font-size:0.75rem; font-weight:700;
+  color:var(--gold); letter-spacing:0.18em; text-transform:uppercase;
+  padding:14px 16px 10px; border-bottom:1px solid rgba(201,144,42,0.2);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.refresh-btn {
+  font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.1em;
+  color:var(--gold-dim); background:transparent;
+  border:1px solid rgba(201,144,42,0.3); padding:4px 10px; cursor:pointer; transition:all 0.2s;
+}
+.refresh-btn:hover { color:var(--gold); border-color:var(--gold-dim); }
+
+table { width:100%; border-collapse:collapse; }
+th {
+  font-family:'Cinzel',serif; font-size:0.65rem; font-weight:700;
+  color:var(--gold-dim); letter-spacing:0.15em; text-transform:uppercase;
+  padding:10px 12px; text-align:left; border-bottom:1px solid rgba(201,144,42,0.25);
+  cursor:pointer; transition:color 0.2s; white-space:nowrap;
+}
+th:hover { color:var(--gold); }
+th.sorted { color:var(--gold); }
+td {
+  padding:10px 12px; font-size:0.9rem; color:var(--parchment-dark);
+  border-bottom:1px solid rgba(201,144,42,0.08); vertical-align:middle;
+}
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(201,144,42,0.04); }
+
+.rank-num { font-family:'Cinzel',serif; font-size:1.1rem; font-weight:900; }
+.rank-1 { color:#f0c060; }
+.rank-2 { color:#c0c0c0; }
+.rank-3 { color:#cd7f32; }
+.rank-other { color:var(--gold-dim); }
+
+.nick-cell { font-family:'Cinzel',serif; font-size:0.88rem; font-weight:700; color:var(--gold-light); }
+.total-pts { font-family:'Cinzel',serif; font-size:1rem; font-weight:900; color:var(--gold-light); }
+.week-mini { display:flex; gap:4px; flex-wrap:wrap; }
+.wm-seg {
+  font-family:'Cinzel',serif; font-size:0.6rem; padding:2px 5px;
+  border:1px solid var(--gold-dim); color:var(--gold-dim); white-space:nowrap;
+  clip-path:polygon(3px 0%,100% 0%,calc(100% - 3px) 100%,0% 100%);
+}
+.wm-seg.perfect { border-color:#3a8a3a; color:#7acc7a; background:rgba(10,40,10,0.4); }
+.wm-seg.good    { border-color:var(--gold); color:var(--gold); }
+
+.prog-mini { display:flex; align-items:center; gap:6px; }
+.prog-mini-bar {
+  flex:1; height:6px; background:rgba(0,0,0,0.5);
+  border:1px solid rgba(201,144,42,0.3); min-width:60px;
+}
+.prog-mini-fill { height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-light)); }
+.prog-mini-pct { font-family:'Cinzel',serif; font-size:0.65rem; color:var(--gold-dim); white-space:nowrap; }
+
+.last-seen { font-size:0.78rem; color:var(--gold-dim); font-style:italic; }
+
+.empty-state {
+  text-align:center; padding:40px 20px;
+  font-family:'Cinzel',serif; font-size:0.8rem;
+  color:var(--gold-dim); letter-spacing:0.2em;
+}
+
+/* detail drawer */
+.drawer {
+  background:rgba(10,7,3,0.98); border:1px solid var(--gold-dim);
+  border-top:none; padding:0; max-height:0; overflow:hidden;
+  transition:max-height 0.4s ease, padding 0.3s;
+}
+.drawer.open { max-height:600px; padding:16px; }
+.drawer-title {
+  font-family:'Cinzel',serif; font-size:0.8rem; color:var(--gold);
+  letter-spacing:0.15em; margin-bottom:12px; text-transform:uppercase;
+}
+.drawer-weeks { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+@media(max-width:600px){ .drawer-weeks{ grid-template-columns:repeat(2,1fr); } }
+.dw-card {
+  background:rgba(0,0,0,0.4); border:1px solid var(--gold-dim); padding:10px; text-align:center;
+}
+.dw-label { font-family:'Cinzel',serif; font-size:0.62rem; color:var(--gold-dim); letter-spacing:0.1em; }
+.dw-score { font-family:'Cinzel',serif; font-size:1.2rem; font-weight:700; color:var(--parchment-dark); margin:4px 0; }
+.dw-missions { display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+.dm-row { display:flex; gap:5px; align-items:center; font-size:0.75rem; }
+.dm-check { font-size:0.7rem; }
+.dm-name { color:var(--parchment-dark); opacity:0.8; }
+.dm-pts  { color:var(--gold-dim); font-family:'Cinzel',serif; font-size:0.65rem; margin-left:auto; }
+
+/* ── CÓDIGOS DE INVITACIÓN ── */
+.codes-panel {
+  background:linear-gradient(160deg,rgba(26,18,8,0.97),rgba(16,10,4,0.98));
+  border:1px solid var(--gold-dim); position:relative; margin-bottom:20px;
+}
+.codes-panel::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.codes-header {
+  font-family:'Cinzel',serif; font-size:0.75rem; font-weight:700;
+  color:var(--gold); letter-spacing:0.18em; text-transform:uppercase;
+  padding:14px 16px 10px; border-bottom:1px solid rgba(201,144,42,0.2);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+.codes-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.gen-input {
+  background:rgba(0,0,0,0.5); border:1px solid var(--gold-dim);
+  color:var(--parchment); font-family:'Cinzel',serif; font-size:0.72rem;
+  padding:5px 10px; outline:none; width:60px; text-align:center; letter-spacing:0.1em;
+}
+.gen-input:focus { border-color:var(--gold); }
+.gen-btn {
+  font-family:'Cinzel',serif; font-size:0.68rem; font-weight:700; letter-spacing:0.1em;
+  padding:5px 14px; cursor:pointer; border:none; transition:all 0.2s;
+  background:linear-gradient(135deg,var(--gold-dim),#8a6020); color:var(--parchment);
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+.gen-btn:hover { background:linear-gradient(135deg,#8a6020,var(--gold)); }
+.copy-all-btn {
+  font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.1em;
+  color:var(--gold-dim); background:transparent;
+  border:1px solid rgba(201,144,42,0.3); padding:5px 12px; cursor:pointer; transition:all 0.2s;
+}
+.copy-all-btn:hover { color:var(--gold); border-color:var(--gold-dim); }
+.codes-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:8px; padding:14px 16px;
+}
+.code-chip {
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(0,0,0,0.4); border:1px solid rgba(201,144,42,0.25);
+  padding:8px 10px; transition:all 0.2s;
+}
+.code-chip.used {
+  border-color:rgba(90,90,90,0.4); opacity:0.55;
+}
+.code-chip.available { border-color:rgba(201,144,42,0.4); }
+.code-text {
+  font-family:'Cinzel',serif; font-size:0.8rem; letter-spacing:0.14em;
+  color:var(--gold-light); font-weight:700;
+}
+.code-chip.used .code-text { color:#666; text-decoration:line-through; }
+.code-meta { font-size:0.68rem; color:var(--gold-dim); margin-top:2px; font-style:italic; }
+.code-chip.used .code-meta { color:#555; }
+.code-actions { display:flex; gap:5px; }
+.chip-btn {
+  font-size:0.75rem; background:transparent; border:none;
+  cursor:pointer; opacity:0.5; transition:opacity 0.2s; padding:2px;
+}
+.chip-btn:hover { opacity:1; }
+.codes-empty {
+  padding:20px; text-align:center;
+  font-family:'Cinzel',serif; font-size:0.75rem; color:var(--gold-dim); letter-spacing:0.15em;
+}
+
+#loadingOverlay {
+  position:fixed; inset:0; background:#0a0603;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:14px; z-index:9999; transition:opacity 0.5s;
+}
+.loading-emblem { font-size:2.5rem; animation:pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{filter:drop-shadow(0 0 6px rgba(201,144,42,0.3))} 50%{filter:drop-shadow(0 0 20px rgba(201,144,42,0.9))} }
+.loading-text { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.25em; color:var(--gold-dim); text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="loading-emblem">🛡️</div>
+  <div class="loading-text">Cargando datos del gremio...</div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="admin-badge">🛡️ Panel del Líder</div>
+    <button class="logout-btn" onclick="logout()">Salir</button>
+  </div>
+  <h1>Panel del Gremio</h1>
+  <div class="subtitle">PASE DE BATALLA · TEMPORADA I · VISTA DE LÍDER</div>
+</header>
+
+<div class="main">
+
+  <!-- Panel de códigos de invitación -->
+  <div class="codes-panel">
+    <div class="codes-header">
+      🔑 Códigos de Invitación
+      <div class="codes-actions">
+        <input class="gen-input" type="number" id="codeQty" value="1" min="1" max="20" title="Cantidad a generar"/>
+        <button class="gen-btn" onclick="generateCodes()">+ Generar</button>
+        <button class="copy-all-btn" onclick="copyAvailable()">📋 Copiar disponibles</button>
+      </div>
+    </div>
+    <div id="codesGrid" class="codes-grid">
+      <div class="codes-empty">Cargando códigos...</div>
+    </div>
+  </div>
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-val" id="sTotalPlayers">—</div><div class="stat-label">Integrantes</div></div>
+    <div class="stat-card"><div class="stat-val" id="sActivePlayers">—</div><div class="stat-label">Activos hoy</div></div>
+    <div class="stat-card"><div class="stat-val" id="sAvgScore">—</div><div class="stat-label">Prom. Total</div></div>
+    <div class="stat-card"><div class="stat-val" id="sTopScore">—</div><div class="stat-label">Mejor Puntaje</div></div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-label">Ordenar:</span>
+    <button class="filter-btn active" onclick="setSort('total')">Total ↓</button>
+    <button class="filter-btn" onclick="setSort('nick')">Nombre</button>
+    <button class="filter-btn" onclick="setSort('lastSeen')">Última vez</button>
+    <input class="search-input" type="text" id="searchInput" placeholder="Buscar personaje..." oninput="renderTable()">
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-title">
+      ⚔️ Clasificación del Gremio
+      <button class="refresh-btn" onclick="loadAllPlayers()">↻ Actualizar</button>
+    </div>
+    <div id="tableContainer">
+      <div class="empty-state">Cargando integrantes...</div>
+    </div>
+  </div>
+</div>
+
+<div id="toastAdmin" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1a3a1a,#0d2a0d);border:1px solid #3a8a3a;color:#7acc7a;font-family:'Cinzel',serif;font-size:0.8rem;padding:10px 22px;letter-spacing:0.1em;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── REEMPLAZA CON TU CONFIG FIREBASE ──
+const firebaseConfig = {
+  apiKey:            "TU_API_KEY",
+  authDomain:        "TU_PROJECT.firebaseapp.com",
+  projectId:         "TU_PROJECT_ID",
+  storageBucket:     "TU_PROJECT.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId:             "TU_APP_ID"
+};
+// ──────────────────────────────────────
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+const WEEKS = [
+  { label:"S1", emoji:"🗡️", missions:[
+    {id:"1a",name:"Cazador de Monstruos",pts:80},{id:"1b",name:"Primer Brebaje",pts:70},
+    {id:"1c",name:"Explorador Novato",pts:60},{id:"1d",name:"Mensajero de la Aldea",pts:75},
+    {id:"1e",name:"Cosecha Inicial",pts:80}]},
+  { label:"S2", emoji:"🐺", missions:[
+    {id:"2a",name:"Lobo Solitario",pts:90},{id:"2b",name:"Leñador Experto",pts:70},
+    {id:"2c",name:"Duelo de Estrategas",pts:100},{id:"2d",name:"Mercader de Oficio",pts:60},
+    {id:"2e",name:"Tierra de Nadie",pts:80}]},
+  { label:"S3", emoji:"🏰", missions:[
+    {id:"3a",name:"Asalto a la Guarida",pts:120},{id:"3b",name:"Sin un Rasguño",pts:100},
+    {id:"3c",name:"Chef de Campaña",pts:80},{id:"3d",name:"Hermandad",pts:70},
+    {id:"3e",name:"Buscador de Tesoros",pts:80}]},
+  { label:"S4", emoji:"🌊", missions:[
+    {id:"4a",name:"Terror del Mar",pts:90},{id:"4b",name:"Pesca Milagrosa",pts:80},
+    {id:"4c",name:"Destilador de Runas",pts:100},{id:"4d",name:"Cartógrafo",pts:70},
+    {id:"4e",name:"Estandarte del Gremio",pts:120}]},
+  { label:"S5", emoji:"🔥", missions:[
+    {id:"5a",name:"Incendiario",pts:100},{id:"5b",name:"Restaurador de Reliquias",pts:90},
+    {id:"5c",name:"Forjador de Almas",pts:110},{id:"5d",name:"Cazarrecompensas",pts:120},
+    {id:"5e",name:"Herborista Mayor",pts:80}]},
+  { label:"S6", emoji:"⚡", missions:[
+    {id:"6a",name:"Señor de las Tormentas",pts:100},{id:"6b",name:"Ingeniero de Combate",pts:110},
+    {id:"6c",name:"Saldo de Cuentas",pts:130},{id:"6d",name:"Rompecabezas Ancestral",pts:100},
+    {id:"6e",name:"Mercenario Solidario",pts:60}]},
+  { label:"S7", emoji:"🌑", missions:[
+    {id:"7a",name:"Asesino en la Sombra",pts:110},{id:"7b",name:"Maestro del Disfraz",pts:70},
+    {id:"7c",name:"Copista de Gremio",pts:60},{id:"7d",name:"Alquimista Supremo",pts:110},
+    {id:"7e",name:"Gladiador",pts:150}]},
+  { label:"S8", emoji:"👑", missions:[
+    {id:"8a",name:"Leyenda de Amakna",pts:200},{id:"8b",name:"Conocimiento Eterno",pts:100},
+    {id:"8c",name:"Viajero de Mundos",pts:80},{id:"8d",name:"Veterano del Gremio",pts:70},
+    {id:"8e",name:"Millonario de Kamas",pts:50}]},
+];
+
+const TOTAL_MAX = WEEKS.reduce((a,w)=>a+w.missions.reduce((b,m)=>b+m.pts,0),0);
+const WEEK_MAX  = i => WEEKS[i].missions.reduce((a,m)=>a+m.pts,0);
+
+function getTotal(done={}) {
+  return WEEKS.reduce((a,w)=>a+w.missions.reduce((b,m)=>b+(done[m.id]?m.pts:0),0),0);
+}
+function getWeekScore(wi, done={}) {
+  return WEEKS[wi].missions.reduce((a,m)=>a+(done[m.id]?m.pts:0),0);
+}
+function timeSince(ts) {
+  if(!ts) return "nunca";
+  const d = new Date(ts.seconds*1000);
+  const diff = Date.now()-d.getTime();
+  const min=Math.floor(diff/60000), h=Math.floor(diff/3600000), days=Math.floor(diff/86400000);
+  if(min<2) return "ahora";
+  if(min<60) return `hace ${min}m`;
+  if(h<24) return `hace ${h}h`;
+  return `hace ${days}d`;
+}
+
+// ── CÓDIGOS DE INVITACIÓN ─────────────────────────────────────────────────
+
+const WORDS = ["BERSERK","CHAOS","SHADOW","BLADE","STORM","RAVEN","IRON","FROST","VENOM","BLAZE","SKULL","DREAD","WRATH","FORGE","VOID"];
+
+function makeCode() {
+  const word = WORDS[Math.floor(Math.random()*WORDS.length)];
+  const num  = Math.floor(1000 + Math.random()*9000);
+  return `${word}-${num}`;
+}
+
+let allCodes = [];
+
+window.generateCodes = async function() {
+  const qty = Math.min(20, Math.max(1, parseInt(document.getElementById('codeQty').value)||1));
+  const batch = [];
+  for (let i = 0; i < qty; i++) {
+    let code;
+    // garantizar unicidad local
+    do { code = makeCode(); } while (allCodes.find(c=>c.id===code));
+    batch.push(code);
+  }
+  try {
+    for (const code of batch) {
+      await setDoc(doc(db,"inviteCodes",code), {
+        used: false,
+        createdAt: serverTimestamp()
+      });
+    }
+    await loadCodes();
+  } catch(e) { console.error("Error generando códigos:",e); }
+};
+
+window.copyAvailable = function() {
+  const available = allCodes.filter(c=>!c.used).map(c=>c.id).join('\n');
+  if (!available) { alert("No hay códigos disponibles."); return; }
+  navigator.clipboard.writeText(available).then(()=>{
+    showToastAdmin(`📋 ${allCodes.filter(c=>!c.used).length} códigos copiados`);
+  });
+};
+
+window.copyCode = function(code) {
+  navigator.clipboard.writeText(code).then(()=>showToastAdmin(`🔑 ${code} copiado`));
+};
+
+window.deleteCode = async function(code) {
+  if (!confirm(`¿Eliminar el código ${code}?`)) return;
+  try {
+    await deleteDoc(doc(db,"inviteCodes",code));
+    await loadCodes();
+  } catch(e) { console.error(e); }
+};
+
+async function loadCodes() {
+  try {
+    const snap = await getDocs(collection(db,"inviteCodes"));
+    allCodes = snap.docs.map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=> (a.used===b.used) ? 0 : a.used?1:-1);
+    renderCodes();
+  } catch(e) { console.error("Error cargando códigos:",e); }
+}
+
+function renderCodes() {
+  const grid = document.getElementById('codesGrid');
+  if (!allCodes.length) {
+    grid.innerHTML='<div class="codes-empty">No hay códigos. Genera algunos con el botón de arriba.</div>';
+    return;
+  }
+  grid.innerHTML = allCodes.map(c=>`
+    <div class="code-chip ${c.used?'used':'available'}">
+      <div>
+        <div class="code-text">${c.id}</div>
+        <div class="code-meta">${c.used ? `✗ Usado por: ${c.usedBy||'?'}` : '✓ Disponible'}</div>
+      </div>
+      <div class="code-actions">
+        ${!c.used ? `<button class="chip-btn" onclick="copyCode('${c.id}')" title="Copiar">📋</button>` : ''}
+        <button class="chip-btn" onclick="deleteCode('${c.id}')" title="Eliminar">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function showToastAdmin(msg) {
+  // reutiliza el mismo toast del admin si existe, sino alert
+  const t = document.getElementById('toastAdmin');
+  if (!t) { console.log(msg); return; }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ── JUGADORES ─────────────────────────────────────────────────────────────
+
+let sortField = 'total';
+let openDrawer = null;
+
+window.setSort = function(f) {
+  sortField = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTable();
+};
+
+window.loadAllPlayers = async function() {
+  try {
+    const snap = await getDocs(collection(db,"players"));
+    players = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    updateStats();
+    renderTable();
+  } catch(e) {
+    document.getElementById('tableContainer').innerHTML = '<div class="empty-state">⚠️ Error al cargar datos. Revisa tu configuración Firebase.</div>';
+    console.error(e);
+  }
+};
+
+function updateStats() {
+  const totals = players.map(p=>getTotal(p.done));
+  document.getElementById('sTotalPlayers').textContent = players.length;
+  const now = Date.now();
+  const activeToday = players.filter(p => p.lastSeen && (now - p.lastSeen.seconds*1000) < 86400000).length;
+  document.getElementById('sActivePlayers').textContent = activeToday;
+  const avg = totals.length ? Math.round(totals.reduce((a,b)=>a+b,0)/totals.length) : 0;
+  document.getElementById('sAvgScore').textContent = avg;
+  document.getElementById('sTopScore').textContent = totals.length ? Math.max(...totals) : 0;
+}
+
+window.renderTable = function() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = players.filter(p => p.nick?.toLowerCase().includes(query));
+
+  filtered.sort((a,b)=>{
+    if(sortField==='total')    return getTotal(b.done)-getTotal(a.done);
+    if(sortField==='nick')     return (a.nick||'').localeCompare(b.nick||'');
+    if(sortField==='lastSeen') return (b.lastSeen?.seconds||0)-(a.lastSeen?.seconds||0);
+    return 0;
+  });
+
+  if(!filtered.length) {
+    document.getElementById('tableContainer').innerHTML='<div class="empty-state">No se encontraron integrantes.</div>';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.innerHTML=`<thead><tr>
+    <th onclick="setSort('rank')">#</th>
+    <th onclick="setSort('nick')">Personaje</th>
+    <th onclick="setSort('total')">Total</th>
+    <th>Semanas</th>
+    <th>Progreso</th>
+    <th onclick="setSort('lastSeen')">Última vez</th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+
+  filtered.forEach((p,idx)=>{
+    const total = getTotal(p.done||{});
+    const pct   = Math.round(total/TOTAL_MAX*100);
+    const rankClass = idx===0?'rank-1':idx===1?'rank-2':idx===2?'rank-3':'rank-other';
+
+    const weekSegs = WEEKS.slice(0,4).map((w,i)=>{
+      const ws=getWeekScore(i,p.done); const wm=WEEK_MAX(i);
+      const cls=ws===wm?'perfect':ws>wm*0.5?'good':'';
+      return `<span class="wm-seg ${cls}">${w.emoji}${ws}</span>`;
+    }).join('');
+
+    const tr = document.createElement('tr');
+    tr.style.cursor='pointer';
+    tr.innerHTML=`
+      <td><div class="rank-num ${rankClass}">${idx+1}</div></td>
+      <td><div class="nick-cell">${p.nick||p.id}</div></td>
+      <td><div class="total-pts">${total} <span style="font-size:0.65rem;color:var(--gold-dim);font-family:Cinzel,serif">pts</span></div></td>
+      <td><div class="week-mini">${weekSegs}</div></td>
+      <td>
+        <div class="prog-mini">
+          <div class="prog-mini-bar"><div class="prog-mini-fill" style="width:${pct}%"></div></div>
+          <span class="prog-mini-pct">${pct}%</span>
+        </div>
+      </td>
+      <td><div class="last-seen">${timeSince(p.lastSeen)}</div></td>`;
+    tr.onclick = ()=>toggleDrawer(p, tr);
+    tbody.appendChild(tr);
+
+    // Detail drawer row
+    const drawerRow = document.createElement('tr');
+    const drawerTd  = document.createElement('td');
+    drawerTd.colSpan=6; drawerTd.style.padding='0';
+    const drawer=document.createElement('div');
+    drawer.className='drawer';
+    drawer.id=`drawer-${p.id}`;
+    drawer.innerHTML=buildDrawer(p);
+    drawerTd.appendChild(drawer);
+    drawerRow.appendChild(drawerTd);
+    tbody.appendChild(drawerRow);
+  });
+
+  table.appendChild(tbody);
+  document.getElementById('tableContainer').innerHTML='';
+  document.getElementById('tableContainer').appendChild(table);
+};
+
+function buildDrawer(p) {
+  const done=p.done||{};
+  const cards = WEEKS.map((w,i)=>{
+    const ws=getWeekScore(i,done); const wm=WEEK_MAX(i);
+    const missions=w.missions.map(m=>`
+      <div class="dm-row">
+        <span class="dm-check">${done[m.id]?'✅':'⬜'}</span>
+        <span class="dm-name">${m.name}</span>
+        <span class="dm-pts">${m.pts}pts</span>
+      </div>`).join('');
+    return `<div class="dw-card">
+      <div class="dw-label">${w.emoji} ${w.label}</div>
+      <div class="dw-score">${ws}<span style="font-size:0.6rem;color:var(--gold-dim)">/${wm}</span></div>
+      <div class="dw-missions">${missions}</div>
+    </div>`;
+  }).join('');
+  return `<div class="drawer-title">📋 Detalle de ${p.nick||p.id}</div><div class="drawer-weeks">${cards}</div>`;
+}
+
+function toggleDrawer(p, tr) {
+  const id=`drawer-${p.id}`;
+  const drawer=document.getElementById(id);
+  if(!drawer) return;
+  if(openDrawer && openDrawer!==id) {
+    const prev=document.getElementById(openDrawer);
+    if(prev) prev.classList.remove('open');
+  }
+  drawer.classList.toggle('open');
+  openDrawer=drawer.classList.contains('open')?id:null;
+}
+
+window.logout=function(){ sessionStorage.removeItem('bp_admin'); window.location.href='index.html'; };
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+(async function(){
+  if(!sessionStorage.getItem('bp_admin')){ window.location.href='index.html'; return; }
+  await Promise.all([window.loadAllPlayers(), loadCodes()]);
+  const ov=document.getElementById('loadingOverlay');
+  ov.style.opacity='0';
+  setTimeout(()=>ov.style.display='none',500);
+})();
+</script>
+</body>
+</html>

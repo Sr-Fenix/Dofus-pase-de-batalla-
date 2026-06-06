@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pase de Batalla — Dofus Retro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --gold: #c9902a; --gold-light: #f0c060; --gold-dim: #7a5518;
+  --parchment: #f5e8c8; --parchment-dark: #e8d4a0; --ink: #1a1208;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0a0704;
+  background-image:
+    radial-gradient(ellipse at 30% 60%, rgba(60,30,0,0.7) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 25%, rgba(40,20,0,0.5) 0%, transparent 50%);
+  min-height: 100vh; display: flex; align-items: center;
+  justify-content: center; font-family: 'Crimson Text', Georgia, serif;
+  color: var(--parchment); padding: 20px;
+}
+
+.login-box {
+  width: 100%; max-width: 420px;
+  background: linear-gradient(160deg, rgba(26,18,8,0.98), rgba(16,10,4,0.99));
+  border: 1px solid var(--gold-dim); padding: 44px 36px 36px;
+  position: relative; animation: appear 0.6s ease;
+}
+@keyframes appear { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.login-box::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.login-box::after {
+  content:''; position:absolute; bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);
+}
+.emblem {
+  text-align:center; font-size:3rem; margin-bottom:8px;
+  filter:drop-shadow(0 0 16px rgba(201,144,42,0.7));
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100%{filter:drop-shadow(0 0 8px rgba(201,144,42,0.4))}
+  50%{filter:drop-shadow(0 0 22px rgba(201,144,42,1))}
+}
+h1 {
+  font-family:'Cinzel',serif; font-size:1.5rem; font-weight:900; text-align:center;
+  color:var(--gold-light); letter-spacing:0.12em; text-transform:uppercase;
+  text-shadow:0 0 20px rgba(201,144,42,0.4);
+}
+.subtitle {
+  font-family:'Cinzel',serif; font-size:0.65rem; color:var(--gold-dim);
+  letter-spacing:0.3em; text-transform:uppercase; text-align:center;
+  margin-top:4px; margin-bottom:28px;
+}
+.field-label {
+  font-family:'Cinzel',serif; font-size:0.68rem; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--gold-dim); display:block; margin-bottom:6px;
+}
+.field-hint {
+  font-size:0.72rem; color:rgba(245,232,200,0.35); font-style:italic;
+  margin-bottom:14px; margin-top:-10px; display:block;
+}
+input[type="text"] {
+  width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--gold-dim);
+  color:var(--parchment); font-family:'Crimson Text',serif; font-size:1.1rem;
+  padding:10px 14px; outline:none; transition:border-color 0.2s,box-shadow 0.2s;
+  margin-bottom:14px; letter-spacing:0.05em;
+}
+input[type="text"]:focus { border-color:var(--gold); box-shadow:0 0 12px rgba(201,144,42,0.2); }
+input[type="text"]::placeholder { color:rgba(245,232,200,0.22); font-size:0.95rem; }
+
+/* Código de invitación con estilo especial */
+#codeInput {
+  font-family:'Cinzel',serif; font-size:0.95rem; letter-spacing:0.18em;
+  text-transform:uppercase; border-color:rgba(201,144,42,0.4);
+}
+#codeInput:focus { border-color:var(--gold-light); }
+
+.btn {
+  width:100%; font-family:'Cinzel',serif; font-size:0.85rem; font-weight:700;
+  letter-spacing:0.15em; text-transform:uppercase; padding:13px; cursor:pointer;
+  border:none; transition:all 0.2s;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+.btn-primary { background:linear-gradient(135deg,var(--gold-dim),#8a6020); color:var(--parchment); }
+.btn-primary:hover { background:linear-gradient(135deg,#8a6020,var(--gold)); box-shadow:0 0 20px rgba(201,144,42,0.4); }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+.btn-admin {
+  background:transparent; border:1px solid rgba(201,144,42,0.3) !important;
+  color:var(--gold-dim); font-size:0.72rem; clip-path:none; margin-top:10px;
+}
+.btn-admin:hover { border-color:var(--gold-dim) !important; color:var(--gold); }
+
+.divider {
+  display:flex; align-items:center; gap:10px; margin:20px 0;
+  color:var(--gold-dim); font-size:0.7rem; letter-spacing:0.2em;
+}
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--gold-dim); opacity:0.4; }
+
+.error-msg {
+  font-size:0.82rem; color:#ff7777; text-align:center;
+  margin-top:10px; min-height:20px; font-style:italic;
+}
+.success-msg { color:#7acc7a; }
+
+.corner { position:absolute; width:12px; height:12px; border-color:var(--gold-dim); border-style:solid; }
+.corner-tl { top:6px; left:6px; border-width:1px 0 0 1px; }
+.corner-tr { top:6px; right:6px; border-width:1px 1px 0 0; }
+.corner-bl { bottom:6px; left:6px; border-width:0 0 1px 1px; }
+.corner-br { bottom:6px; right:6px; border-width:0 1px 1px 0; }
+
+/* Ícono de candado junto al campo de código */
+.code-wrap { position:relative; }
+.code-icon {
+  position:absolute; right:12px; top:50%; transform:translateY(-70%);
+  font-size:1rem; opacity:0.4; pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<div class="login-box">
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="emblem">⚔️</div>
+  <h1>Pase de Batalla</h1>
+  <div class="subtitle">Dofus Retro · Temporada I</div>
+
+  <label class="field-label">Nombre de tu personaje</label>
+  <input type="text" id="nickInput" placeholder="Ej: Zarkhan, Lyriel..." autocomplete="off" />
+
+  <label class="field-label">Código de invitación</label>
+  <span class="field-hint">Recibido por Discord del líder del gremio</span>
+  <div class="code-wrap">
+    <input type="text" id="codeInput" placeholder="GREMIO-XXXX" autocomplete="off" maxlength="12" />
+    <span class="code-icon">🔑</span>
+  </div>
+
+  <button class="btn btn-primary" id="enterBtn" onclick="enterBattlePass()">Entrar al Pase ⚔️</button>
+
+  <div class="divider">o</div>
+
+  <button class="btn btn-admin" onclick="enterAdmin()">🛡️ Acceso Líder del Gremio</button>
+
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── REEMPLAZA CON TU CONFIG FIREBASE ──
+const firebaseConfig = {
+  apiKey:            "TU_API_KEY",
+  authDomain:        "TU_PROJECT.firebaseapp.com",
+  projectId:         "TU_PROJECT_ID",
+  storageBucket:     "TU_PROJECT.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId:             "TU_APP_ID"
+};
+// ──────────────────────────────────────
+
+const ADMIN_KEY = "lider2024"; // ← Cambia esto
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// Formatear código: mayúsculas, solo letras y números y guión
+document.getElementById('codeInput').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');
+});
+
+window.enterBattlePass = async function() {
+  const nick = document.getElementById('nickInput').value.trim();
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  const err  = document.getElementById('errorMsg');
+  const btn  = document.getElementById('enterBtn');
+
+  err.className = 'error-msg';
+  if (!nick)        { err.textContent = "Escribe tu nombre de personaje."; return; }
+  if (nick.length < 2) { err.textContent = "Nombre demasiado corto."; return; }
+  if (!code)        { err.textContent = "Necesitas un código de invitación."; return; }
+
+  btn.disabled = true;
+  err.textContent = "Verificando código...";
+
+  try {
+    const nickKey   = nick.toLowerCase().replace(/\s+/g,'_');
+    const playerRef = doc(db, "players", nickKey);
+    const playerSnap= await getDoc(playerRef);
+
+    // Si el jugador YA existe y tiene código válido → dejarlo entrar sin re-validar
+    if (playerSnap.exists() && playerSnap.data().codeVerified) {
+      await updateDoc(playerRef, { lastSeen: serverTimestamp() });
+      sessionStorage.setItem("bp_nick", nick);
+      err.className = 'error-msg success-msg';
+      err.textContent = "✦ ¡Bienvenido de vuelta!";
+      setTimeout(() => window.location.href = "battlepass.html", 600);
+      return;
+    }
+
+    // Jugador nuevo → validar código
+    const codeRef  = doc(db, "inviteCodes", code);
+    const codeSnap = await getDoc(codeRef);
+
+    if (!codeSnap.exists()) {
+      err.textContent = "Código inválido o ya utilizado.";
+      btn.disabled = false; return;
+    }
+
+    const codeData = codeSnap.data();
+    if (codeData.used) {
+      err.textContent = "Este código ya fue utilizado.";
+      btn.disabled = false; return;
+    }
+
+    // Marcar código como usado
+    await updateDoc(codeRef, {
+      used: true,
+      usedBy: nick,
+      usedAt: serverTimestamp()
+    });
+
+    // Crear perfil del jugador
+    await setDoc(playerRef, {
+      nick,
+      joinedAt: serverTimestamp(),
+      lastSeen: serverTimestamp(),
+      codeVerified: true,
+      inviteCode: code,
+      done: {}
+    });
+
+    sessionStorage.setItem("bp_nick", nick);
+    err.className = 'error-msg success-msg';
+    err.textContent = "✦ ¡Código válido! Entrando...";
+    setTimeout(() => window.location.href = "battlepass.html", 700);
+
+  } catch(e) {
+    err.textContent = "Error al conectar. Revisa la configuración Firebase.";
+    btn.disabled = false;
+    console.error(e);
+  }
+};
+
+window.enterAdmin = function() {
+  const key = prompt("🔐 Contraseña del líder:");
+  if (key === ADMIN_KEY) {
+    sessionStorage.setItem("bp_admin", "1");
+    window.location.href = "admin.html";
+  } else if (key !== null) {
+    document.getElementById('errorMsg').textContent = "Contraseña incorrecta.";
+  }
+};
+
+['nickInput','codeInput'].forEach(id =>
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.enterBattlePass();
+  })
+);
+</script>
+</body>
+</html>
